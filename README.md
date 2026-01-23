@@ -195,11 +195,16 @@ Track your AI consumption:
 ### Docker (Self-Hosted)
 
 ```bash
-# Production build
-docker-compose -f docker-compose.prod.yml up -d
+# Production build and run
+docker-compose up --build -d
 
-# Scale web instances
-docker-compose up --scale web=3
+# Check running containers
+docker ps
+
+# Access at http://localhost:3000
+
+# Stop containers
+docker-compose down
 ```
 
 ### Traditional VPS
@@ -285,6 +290,6 @@ This project is licensed under the MIT License - see [LICENSE](LICENSE) file for
 
 ---
 
-**Built with ❤️ by the MARLY Team**
+**Developed with love by ApacheTurtle**
 
-[Website](https://marly.ai) · [Documentation](docs/) · [GitHub](https://github.com/yourusername/marly)
+[Website](https://marly.ai) · [Documentation](docs/) · [GitHub](https://github.com/apacheturtle/Marly)
