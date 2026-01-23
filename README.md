@@ -279,14 +279,21 @@ This project is licensed under the MIT License - see [LICENSE](LICENSE) file for
 - **Documentation**: Check `/docs` folder
 - **Issues**: [GitHub Issues](https://github.com/yourusername/marly/issues)
 - **Discussions**: [GitHub Discussions](https://github.com/yourusername/marly/discussions)
-- **Email**: support@marly.ai
+- **Email**: phillu@customerik.com
+- **Team**: mitra@customerik.com
 
 ## 🙏 Acknowledgments
+
+MARLY is developed in the AI labs of **Customerik Team Dubai**.
 
 - **Supabase** - Design inspiration
 - **Shadcn** - Component library
 - **Vercel** - Hosting and deployment
 - **OpenAI & Anthropic** - LLM providers
+
+**Special Thanks:**
+- **mayank@customerik.com** for valuable inputs
+- **mahi@customerik.com** for funding this project
 
 ---
 
