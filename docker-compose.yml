@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    container_name: marly_web
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:password@db_mock:5432/marly_mock
+      - NEXT_PUBLIC_SUPABASE_URL=http://placeholder
+      - NEXT_PUBLIC_SUPABASE_ANON_KEY=placeholder
+      - LLM_PROVIDER=local
+      - LOCAL_LLM_URL=http://host.docker.internal:1234/v1
+    depends_on:
+      - db_mock
+
+  db_mock:
+    image: pgvector/pgvector:pg15
+    container_name: marly_db_mock
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=marly_mock
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./mock_data/schema.sql:/docker-entrypoint-initdb.d/1_schema.sql
+      - ./mock_data/seed.sql:/docker-entrypoint-initdb.d/2_seed.sql
+  # Optional: Placebolder for future local LLM service if not running on host
+  # llm_service:
+  #   image: python:3.10-slim
+  #   ...
