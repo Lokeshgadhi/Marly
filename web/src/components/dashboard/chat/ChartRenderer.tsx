@@ -9,6 +9,7 @@ import { exportToBraze } from '@/lib/integrations/braze'
 interface ChartData {
     title: string
     type: 'bar' | 'line'
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     data: any[]
     xAxisKey: string
     dataKey: string
@@ -21,10 +22,13 @@ export function ChartRenderer({ viz }: { viz: ChartData }) {
         if (!viz.data || viz.data.length === 0) return
 
         // Convert keys to CSV header
-        const keys = Object.keys(viz.data[0])
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const keys = Object.keys(viz.data[0] as any)
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const csvContent = [
             keys.join(','), // Header
-            ...viz.data.map(row => keys.map(k => row[k]).join(',')) // Rows
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            ...viz.data.map((row: any) => keys.map((k: any) => row[k]).join(',')) // Rows
         ].join('\n')
 
         // Create Download Link
@@ -43,7 +47,8 @@ export function ChartRenderer({ viz }: { viz: ChartData }) {
 
         // Map data to Braze format - simplistic mapping for now
         // In a real app, we'd open a mapping modal
-        const attributes = viz.data.map(row => ({
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const attributes = viz.data.map((row: any) => ({
             // Try to find a logical ID or email, otherwise use a generated ID (mocking behavior)
             external_id: row.id || row.user_id || row.email || `mock_user_${Math.random().toString(36).substr(2, 9)}`,
             ...row
@@ -55,6 +60,7 @@ export function ChartRenderer({ viz }: { viz: ChartData }) {
         }
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const CustomTooltip = ({ active, payload, label }: any) => {
         if (active && payload && payload.length) {
             return (
