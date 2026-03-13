@@ -1,3 +1,4 @@
+import { createClient } from "@supabase/supabase-js"
 import { MOCK_SCHEMA_DEFINITIONS } from "@/lib/data/introspect"
 import { MockDataEngine } from "@/lib/demo/mockDataEngine"
 
@@ -19,7 +20,6 @@ export class KnowledgeEngine {
             this.mockEngine = new MockDataEngine()
         } else {
             this.isMockMode = false
-            const { createClient } = require("@supabase/supabase-js")
             this.client = createClient(config.supabaseUrl, config.supabaseKey)
         }
         this.table = config.tableName || "schema_embeddings"
@@ -33,11 +33,24 @@ export class KnowledgeEngine {
             return this.mockEngine.search(query)
         }
 
-        // In a real implementation:
-        // 1. Generate embedding for 'query' using OpenAI/Local LLM
-        // 2. Call supabase.rpc('match_documents', { query_embedding, ... })
+        // For MOCK/LOCAL mode where data is simple: Simple keyword matching against the schema definitions
+        console.log(`[KnowledgeEngine] Searching for: "${query}"`)
 
-        return ["Schema data matching query..."]
+        const relevantTables = MOCK_SCHEMA_DEFINITIONS.filter(table => {
+            const q = query.toLowerCase()
+            return table.tableName.toLowerCase().includes(q) ||
+                table.columns.some(c => c.name.toLowerCase().includes(q)) ||
+                (table.description && table.description.toLowerCase().includes(q))
+        })
+
+        // If no specifically matched tables found, return general matched or all (small schema)
+        const results = (relevantTables.length > 0 ? relevantTables : MOCK_SCHEMA_DEFINITIONS)
+            .map(t => {
+                const cols = t.columns.map(c => `${c.name} (${c.type})`).join(", ")
+                return `Table: ${t.tableName}${t.description ? ` (${t.description})` : ""} | Columns: ${cols}`
+            })
+
+        return results
     }
 
     /**

@@ -3,11 +3,13 @@
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line } from 'recharts'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Download } from 'lucide-react'
+import { Download, Share } from 'lucide-react'
+import { exportToBraze } from '@/lib/integrations/braze'
 
 interface ChartData {
     title: string
     type: 'bar' | 'line'
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     data: any[]
     xAxisKey: string
     dataKey: string
@@ -20,10 +22,13 @@ export function ChartRenderer({ viz }: { viz: ChartData }) {
         if (!viz.data || viz.data.length === 0) return
 
         // Convert keys to CSV header
-        const keys = Object.keys(viz.data[0])
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const keys = Object.keys(viz.data[0] as any)
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const csvContent = [
             keys.join(','), // Header
-            ...viz.data.map(row => keys.map(k => row[k]).join(',')) // Rows
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            ...viz.data.map((row: any) => keys.map((k: any) => row[k]).join(',')) // Rows
         ].join('\n')
 
         // Create Download Link
@@ -37,6 +42,25 @@ export function ChartRenderer({ viz }: { viz: ChartData }) {
         document.body.removeChild(link)
     }
 
+    const handleBrazeExport = async () => {
+        if (!viz.data || viz.data.length === 0) return;
+
+        // Map data to Braze format - simplistic mapping for now
+        // In a real app, we'd open a mapping modal
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const attributes = viz.data.map((row: any) => ({
+            // Try to find a logical ID or email, otherwise use a generated ID (mocking behavior)
+            external_id: row.id || row.user_id || row.email || `mock_user_${Math.random().toString(36).substr(2, 9)}`,
+            ...row
+        }));
+
+        if (confirm(`Ready to export ${attributes.length} records to Braze?\n(Note: Without API keys, this will run in Mock Mode)`)) {
+            const result = await exportToBraze(attributes);
+            alert(result.message);
+        }
+    }
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const CustomTooltip = ({ active, payload, label }: any) => {
         if (active && payload && payload.length) {
             return (
@@ -55,9 +79,14 @@ export function ChartRenderer({ viz }: { viz: ChartData }) {
         <Card className="w-full h-[350px] border-border bg-card/50">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">{viz.title}</CardTitle>
-                <Button variant="ghost" size="icon" onClick={handleDownload} title="Download CSV">
-                    <Download className="h-4 w-4 text-muted-foreground hover:text-primary" />
-                </Button>
+                <div className="flex gap-1">
+                    <Button variant="ghost" size="icon" onClick={handleBrazeExport} title="Export to Braze">
+                        <Share className="h-4 w-4 text-muted-foreground hover:text-primary" />
+                    </Button>
+                    <Button variant="ghost" size="icon" onClick={handleDownload} title="Download CSV">
+                        <Download className="h-4 w-4 text-muted-foreground hover:text-primary" />
+                    </Button>
+                </div>
             </CardHeader>
             <CardContent className="h-[280px]">
                 <ResponsiveContainer width="100%" height="100%">

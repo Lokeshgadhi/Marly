@@ -14,7 +14,8 @@ import {
     ShieldCheck,
     TableProperties,
     Cpu,
-    FileSymlink
+    FileSymlink,
+    BarChart2
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useAppConfig } from "@/store/appConfig"
@@ -33,6 +34,11 @@ const sidebarItems = [
         highlight: true
     },
     {
+        title: "Analytics",
+        href: "/dashboard/analytics",
+        icon: BarChart2,
+    },
+    {
         label: "DATA",
         type: "separator"
     },
@@ -45,10 +51,6 @@ const sidebarItems = [
         title: "Data Mapping",
         href: "/dashboard/data-mapping",
         icon: TableProperties,
-    },
-    {
-        label: "TOOLS",
-        type: "separator"
     },
     {
         title: "Data Hygiene",

@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
-import { Plus, Database } from "lucide-react"
+import { Plus, Database, Share2 } from "lucide-react"
 import { useAppConfig } from "@/store/appConfig"
 import { SourceCard } from "@/components/dashboard/sources/SourceCard"
 import { AddSourceModal } from "@/components/dashboard/sources/AddSourceModal"
@@ -24,9 +24,14 @@ export default function ConnectDataPage() {
                         Connect and manage active databases, warehouses, and file exports.
                     </p>
                 </div>
-                <Button onClick={() => setIsAddModalOpen(true)} className="gap-2">
-                    <Plus className="h-4 w-4" /> Add Source
-                </Button>
+                <div className="flex gap-2">
+                    <Button variant="outline" className="gap-2">
+                        <Share2 className="h-4 w-4" /> Export Config
+                    </Button>
+                    <Button onClick={() => setIsAddModalOpen(true)} className="gap-2 shadow-lg shadow-primary/20">
+                        <Plus className="h-4 w-4" /> Add Source
+                    </Button>
+                </div>
             </div>
 
             <div className="space-y-8">
@@ -50,14 +55,23 @@ export default function ConnectDataPage() {
                             {databases.map(source => (
                                 <SourceCard key={source.id} source={source} />
                             ))}
+                            <button 
+                                onClick={() => setIsAddModalOpen(true)}
+                                className="border border-dashed border-border rounded-xl p-8 flex flex-col items-center justify-center hover:bg-secondary/30 transition-colors group"
+                            >
+                                <Plus className="h-8 w-8 text-muted-foreground group-hover:text-primary transition-colors" />
+                                <span className="text-sm font-medium mt-2 text-muted-foreground">Add New Connection</span>
+                            </button>
                         </div>
                     )}
                 </div>
 
                 {/* File Sources (Braze) */}
-                {fileSources.length > 0 && (
+                {(fileSources.length > 0) && (
                     <div className="pt-6 border-t border-border">
-                        <h3 className="text-lg font-semibold mb-4">File Exports</h3>
+                        <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                            <FileJson className="h-5 w-5 text-primary" /> File Exports
+                        </h3>
                         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                             {fileSources.map(source => (
                                 <SourceCard key={source.id} source={source} />
@@ -72,5 +86,27 @@ export default function ConnectDataPage() {
                 onOpenChange={setIsAddModalOpen} 
             />
         </div>
+    )
+}
+
+function FileJson(props: any) {
+    return (
+        <svg
+            {...props}
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+        >
+            <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+            <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+            <path d="M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1" />
+            <path d="M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1" />
+        </svg>
     )
 }

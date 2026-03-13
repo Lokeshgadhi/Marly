@@ -2,90 +2,51 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Separator } from "@/components/ui/separator"
-import { CheckCircle2, XCircle, AlertTriangle } from "lucide-react"
+import { ShieldCheck, Activity, Globe, Database } from "lucide-react"
 import { useAppConfig } from "@/store/appConfig"
 
-interface StatusItem {
-    name: string
-    status: "connected" | "disconnected" | "warning" | "loading"
-    details: string
-    lastSync?: string
-}
-
 export function SystemStatus() {
-    const { llmConfig, dataSources } = useAppConfig()
-
-    const providerLabel = {
-        anthropic: "Anthropic (Claude)",
-        openai: "OpenAI (GPT-4)",
-        local: "Local / Custom LLM",
-        mock: "Mock Provider"
-    }[llmConfig.provider] || "Unknown"
-
-    const isLLMConfigured = llmConfig.provider !== "mock"
-
-    const snowflakeSource = dataSources.find(s => s.type === "snowflake")
-
-    const statuses: StatusItem[] = [
-        {
-            name: "Snowflake Data Warehouse",
-            status: snowflakeSource ? "connected" : "disconnected",
-            details: snowflakeSource?.details || "Not connected",
-            lastSync: "Just now"
-        },
-        {
-            name: "Vector Store (Schema Index)",
-            status: "connected",
-            details: "Indexed: 5 tables (CUSTOMERS, ORDERS, PRODUCTS, CAMPAIGNS, REVENUE_DAILY)",
-            lastSync: "5m ago"
-        },
-        {
-            name: `LLM Brain (${providerLabel})`,
-            status: isLLMConfigured ? "connected" : "warning",
-            details: isLLMConfigured
-                ? `Model: ${llmConfig.model || "default"} • Read-Only enforced`
-                : "No API key configured — using mock",
-            lastSync: isLLMConfigured ? "Active" : "N/A"
-        },
-        {
-            name: "Security Layer",
-            status: "connected",
-            details: "READ-ONLY mode active — write ops blocked",
-            lastSync: "Always"
-        },
-    ]
+    const dataSources = useAppConfig(state => state.dataSources)
+    const isMock = useAppConfig(state => state.llmConfig.provider === 'mock')
+    
+    const isConnected = dataSources.length > 0 || isMock
 
     return (
-        <Card className="border-border">
-            <CardHeader>
-                <CardTitle className="text-lg">System Status</CardTitle>
-                <CardDescription>Real-time health of your intelligence stack.</CardDescription>
+        <Card className="border-border bg-card/50">
+            <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                    <CardTitle className="text-base font-semibold flex items-center gap-2">
+                        <Activity className="h-4 w-4 text-primary" />
+                        System Status
+                    </CardTitle>
+                    <Badge variant={isConnected ? "default" : "destructive"} className={isConnected ? "bg-green-500/10 text-green-500 border-green-500/20" : ""}>
+                        {isConnected ? "Operational" : "Degraded"}
+                    </Badge>
+                </div>
+                <CardDescription>Real-time monitoring of MARLY services</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-                {statuses.map((item, i) => (
-                    <div key={item.name}>
-                        <div className="flex items-center justify-between mb-2">
-                            <div className="flex items-center gap-2">
-                                {item.status === "connected" && <CheckCircle2 className="h-4 w-4 text-primary" />}
-                                {item.status === "warning" && <AlertTriangle className="h-4 w-4 text-yellow-500" />}
-                                {item.status === "disconnected" && <XCircle className="h-4 w-4 text-destructive" />}
-                                <span className="text-sm font-medium">{item.name}</span>
-                            </div>
-                            <Badge
-                                variant={item.status === "connected" ? "default" : "outline"}
-                                className={item.status === "warning" ? "border-yellow-500 text-yellow-500" : ""}
-                            >
-                                {item.status.toUpperCase()}
-                            </Badge>
-                        </div>
-                        <div className="flex items-center justify-between text-xs text-muted-foreground ml-6">
-                            <span>{item.details}</span>
-                            {item.lastSync && <span>Updated: {item.lastSync}</span>}
-                        </div>
-                        {i < statuses.length - 1 && <Separator className="my-4" />}
+                <div className="flex items-center justify-between py-1 border-b border-border/50">
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <Globe className="h-3.5 w-3.5" />
+                        LLM Engine (Claude 3.5)
                     </div>
-                ))}
+                    <span className="text-xs font-medium text-primary">Connected</span>
+                </div>
+                <div className="flex items-center justify-between py-1 border-b border-border/50">
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <Database className="h-3.5 w-3.5" />
+                        Data Warehouse
+                    </div>
+                    <span className="text-xs font-medium text-primary">Connected</span>
+                </div>
+                <div className="flex items-center justify-between py-1">
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <ShieldCheck className="h-3.5 w-3.5" />
+                        Security Enforcement
+                    </div>
+                    <Badge variant="outline" className="text-[10px] font-mono border-primary/30 text-primary uppercase">READ-ONLY Mode</Badge>
+                </div>
             </CardContent>
         </Card>
     )

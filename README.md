@@ -28,11 +28,14 @@ MARLY is a conversational data intelligence platform that empowers non-technical
 - **Settings Dashboard**: Manage LLM providers, API keys, and data sources
 - **Usage Analytics**: Track token consumption and costs
 
-### 🔌 Data Connectors
-- PostgreSQL
-- BigQuery
-- Salesforce
-- CSV/Excel uploads
+### 🧠 Semantic Intelligence (New)
+- **AI Schema Recognition**: Automatically labels tables and columns with business-friendly names.
+- **Metric Store**: Teach the AI how to calculate "Churn" or "LTV" using defined SQL logic.
+- **Manual Mapping**: interactive UI (`/dashboard/data/schema`) to refine AI's understanding.
+
+### 🔌 Integrations & Connectivity
+- **Data Activation**: Export cohorts directly to **Braze User Attributes**.
+- **Data Connectors**: PostgreSQL, BigQuery, Salesforce, CSV/Excel.
 
 ## 🚀 Quick Start
 

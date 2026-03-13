@@ -1,33 +1,49 @@
--- Seed Data for MARLY Testing
+-- =============================================
+-- Marly Mock Database SEED DATA
+-- =============================================
 
--- 1. Insert Users
-INSERT INTO public.users (name, email, country, plan) VALUES
-('Alice Johnson', 'alice@example.com', 'USA', 'pro'),
-('Bob Smith', 'bob@example.com', 'UK', 'free'),
-('Charlie Brown', 'charlie@example.com', 'Canada', 'enterprise'),
-('Diana Prince', 'diana@example.com', 'USA', 'pro'),
-('Evan Wright', 'evan@example.com', 'Australia', 'free'),
-('Fiona Green', 'fiona@example.com', 'Germany', 'enterprise'),
-('George Hill', 'george@test.com', 'USA', 'free'),
-('Hannah Montana', 'hannah@test.com', 'USA', 'pro'),
-('Ian Malcolm', 'ian@jurassic.com', 'Costa Rica', 'enterprise'),
-('Jack Sparrow', 'jack@blackpearl.com', 'Caribbean', 'free');
+-- Clean up existing data (Cascade will handle children)
+TRUNCATE TABLE customers, retail_stores, products, campaigns, loyalty_programs CASCADE;
 
--- 2. Insert Products
-INSERT INTO public.products (name, category, price, stock) VALUES
-('Laptop Pro X', 'Electronics', 1299.99, 50),
-('Wireless Mouse', 'Accessories', 29.99, 200),
-('Mechanical Keyboard', 'Accessories', 89.99, 75),
-('Gaming Monitor 27"', 'Electronics', 349.99, 30),
-('USB-C Hub', 'Accessories', 49.99, 100),
-('Ergonomic Chair', 'Furniture', 299.00, 20),
-('Standing Desk', 'Furniture', 450.00, 15);
+-- 1. REFERENCE DATA
+INSERT INTO currencies (code, symbol, exchange_rate_to_usd) VALUES 
+('USD', '$', 1.00),
+('EUR', '€', 1.08),
+('GBP', '£', 1.25);
 
--- 3. Insert Orders (Mocking recent transactions)
-INSERT INTO public.orders (user_id, total_amount, status, created_at) VALUES
-(1, 1329.98, 'shipped', NOW() - INTERVAL '2 days'),
-(2, 29.99, 'paid', NOW() - INTERVAL '1 day'),
-(3, 4000.00, 'processing', NOW() - INTERVAL '3 hours'),
-(1, 49.99, 'paid', NOW() - INTERVAL '5 hours'),
-(4, 349.99, 'delivered', NOW() - INTERVAL '7 days'),
-(6, 450.00, 'cancelled', NOW() - INTERVAL '1 hour');
+INSERT INTO geo_regions (code, name, country_code) VALUES
+('US-NY', 'New York', 'US'),
+('US-CA', 'California', 'US'),
+('US-TX', 'Texas', 'US');
+
+-- 2. RETAIL STORES
+INSERT INTO retail_stores (name, store_code, city, state, is_active) VALUES
+('FashionForward NYC Flagship', 'NYC001', 'New York', 'NY', TRUE),
+('FashionForward LA Mall', 'LA001', 'Los Angeles', 'CA', TRUE),
+('FashionForward Austin', 'TX001', 'Austin', 'TX', TRUE);
+
+-- 3. PRODUCTS & CATEGORIES
+INSERT INTO categories (name, slug) VALUES 
+('Men', 'men'), 
+('Women', 'women'), 
+('Accessories', 'accessories');
+
+WITH cat_men AS (SELECT id FROM categories WHERE slug = 'men'), 
+     cat_women AS (SELECT id FROM categories WHERE slug = 'women')
+INSERT INTO products (name, description, base_price, sku_prefix) VALUES
+('Classic Denim Jacket', 'Timeless denim jacket.', 89.99, 'JKT-DEN'),
+('Summer Floral Dress', 'Lightweight cotton dress.', 120.00, 'DRS-FLO'),
+('Graphic T-Shirt', 'Organic cotton tee.', 29.99, 'TEE-GRA');
+
+-- 4. CUSTOMERS
+INSERT INTO customers (first_name, last_name, email, lead_source) VALUES
+('Alice', 'Smith', 'alice@example.com', 'Organic'),
+('Bob', 'Jones', 'bob@example.com', 'Facebook_Ad');
+
+-- 5. CAMPAIGNS & LOYALTY
+INSERT INTO campaigns (name, channel, status, budget) VALUES
+('Summer Sale 2026', 'email', 'active', 5000.00);
+
+INSERT INTO loyalty_programs (name) VALUES ('Marly Rewards');
+
+-- End of Seed

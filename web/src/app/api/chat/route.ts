@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { LLMFactory } from "@/lib/llm/factory"
 import { LLMMessage } from "@/lib/llm/types"
 import { KnowledgeEngine } from "@/lib/vector"
+import { getMetrics } from "@/lib/knowledge/metrics"
 
 // Snowflake mock schema – represents the connected data source
 const SNOWFLAKE_SCHEMA_CONTEXT = `
@@ -33,7 +34,7 @@ export async function POST(req: Request) {
 
         const lastMessage = cleanMessages[cleanMessages.length - 1].content
 
-        // RAG: search for relevant schema context
+        // 1. RAG: search for relevant schema context
         let ragContext: string[] = []
         try {
             const engine = new KnowledgeEngine({
@@ -47,11 +48,24 @@ export async function POST(req: Request) {
 
         const schemaContext = ragContext.length > 0 ? ragContext.join("\n") : SNOWFLAKE_SCHEMA_CONTEXT
 
-        // Strict system prompt
-        const systemPrompt = `You are MARLY, an AI Data Intelligence Assistant connected to a Snowflake data warehouse.
+        // 2. Retrieve Business Metrics Context (Semantic Knowledgebase)
+        let metricsContext = ""
+        try {
+            const metrics = await getMetrics()
+            metricsContext = metrics.map(m => `- **${m.name}**: ${m.description} (Logic: ${m.sqlLogic})`).join('\n')
+        } catch (e) {
+            console.warn("Metrics knowledgebase not available")
+        }
+
+        // 3. Construct System Prompt
+        const systemPrompt = `You are MARLY, an AI Data Intelligence Assistant.
 
 DATABASE CONTEXT:
 ${schemaContext}
+
+${metricsContext ? `BUSINESS METRICS (Semantic Knowledge):
+Use these definitions when asked about specific business logic:
+${metricsContext}` : ""}
 
 SECURITY CONSTRAINTS (ENFORCE STRICTLY):
 - You have STRICT READ-ONLY access. NEVER generate or suggest INSERT, UPDATE, DELETE, DROP, ALTER, CREATE, TRUNCATE, or GRANT queries.
@@ -110,7 +124,7 @@ RESPONSE FORMAT:
             const fallbackResponse = await mock.chat(body.messages || [])
             return NextResponse.json(fallbackResponse)
         } catch {
-            return NextResponse.json({ error: "Internal Server Error: " + error.message }, { status: 500 })
+            return NextResponse.json({ error: "Internal Server Error: " + (error as Error).message }, { status: 500 })
         }
     }
 }

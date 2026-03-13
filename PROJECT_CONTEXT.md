@@ -14,6 +14,8 @@ MARLY is an AI-powered data intelligence platform. It bridges the gap between ra
 4.  **DDUP (Data Deduplication)**: AI-powered duplicate detection with confidence scores and semantic reasoning.
 5.  **Configuration Hub**: Centralized settings for LLM providers, API keys, and data sources.
 6.  **Usage Analytics**: Real-time token tracking and cost monitoring for LLM consumption.
+7.  **Data Activation (Braze)**: Export capabilities to external marketing platforms.
+8.  **Semantic Metrics**: Knowledgebase of business logic formulas (Churn, LTV) injected into AI context.
 
 ## 2. Architecture Decisions
 -   **Frontend**: Next.js 14 (App Router). Server Components for efficiency.
@@ -25,16 +27,19 @@ MARLY is an AI-powered data intelligence platform. It bridges the gap between ra
 -   **Database Strategy**:
     -   **Supabase (PostgreSQL)** with `pgvector` extension.
     -   **Schema Extraction**: Dynamic mapping via `information_schema`.
+    -   **AI Enrichment**: LLM-analysis of raw schema to generate human-readable metadata (`enrich.ts`).
     -   **Vector Search**: Semantic matching for relevant tables/columns.
 
 ## 3. Data Flow (The "Brain" Logic)
 1.  **User Question**: "Show me high value customers in NY."
 2.  **Intent Classification**: LLM decides if this is a *Query* (needs data) or *Chat* (general).
 3.  **Schema Retrieval** (If Query): System searches Vector DB for relevant tables.
-4.  **Context Injection**: Retrieved schema fed into system prompt via RAG pipeline.
-5.  **SQL Generation**: LLM constructs query based on matched schema.
-6.  **Execution**: Query runs against secure read-replica.
-7.  **Response**: Data formatted as JSON, rendered as Table/Chart + Explanation.
+4.  **Semantic Context**: System retrieves relevant Business Metrics (e.g., definition of "High Value").
+5.  **Context Injection**: Schema + Metrics fed into system prompt via RAG pipeline.
+6.  **SQL Generation**: LLM constructs query based on matched schema and metric formulas.
+7.  **Execution**: Query runs against secure read-replica.
+8.  **Response**: Data formatted as JSON, rendered as Table/Chart + Explanation.
+9.  **Activation**: Option to export results to Braze (`/api/integrations/braze`).
 
 ## 4. Configuration Management (Phase 5)
 
@@ -49,6 +54,10 @@ Three-tab interface:
 1.  **LLM Configuration**: Provider selection (OpenAI/Anthropic/Local), API key management, connection testing
 2.  **Data Sources**: List of connected sources, add/remove functionality
 3.  **Advanced**: Theme settings, danger zone (reset config)
+
+### Schema Management (`/dashboard/data/schema`)
+-   **Semantic Mapping**: UI to view and edit AI-generated table descriptions.
+-   **Auto-Enrichment**: Trigger AI analysis of raw database tables.
 
 ### Onboarding Flow (`/onboarding`)
 Guided 3-step wizard for new users:
@@ -82,7 +91,8 @@ The "Connect Data" flow is a core "Wizard" experience:
     -   *Postgres*: Credentials Form.
     -   *CSV*: Drag & Drop file upload.
 3.  **Scope**: Select tables/objects to index.
-4.  **Verify & Index**: Test connection → Background schema introspection.
+4.  **Enrich**: AI automatically generates descriptions for selected tables.
+5.  **Verify & Index**: Test connection → Background schema introspection.
 
 ## 7. Docker Deployment
 
@@ -104,10 +114,16 @@ LLM_PROVIDER=openai|anthropic|local|mock
 NEXT_PUBLIC_SUPABASE_URL=your-supabase-url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 DATABASE_URL=postgresql://user:pass@host:port/db
+
+# Integrations
+BRAZE_API_KEY=your-braze-key
+BRAZE_INSTANCE_URL=https://rest.iad-01.braze.com
 ```
 
 ## 8. Development Standards
 -   **Structure**: `src/app` (routes), `src/components` (atomic), `src/lib` (core logic), `src/store` (global state).
+-   **Integrations**: Place external service connectors in `src/lib/integrations`.
+-   **Knowledge Base**: Metric definitions reside in `src/lib/knowledge`.
 -   **Testing**: E2E tests for critical "Chat → Data" capability.
 -   **Future Proofing**: `LLMProvider` interface allows swapping AI providers without code changes.
 -   **Security**: API keys encrypted in localStorage, server-side validation.

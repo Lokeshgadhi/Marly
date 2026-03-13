@@ -8,19 +8,22 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useAppConfig } from "@/store/appConfig"
-import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react"
+import { ArrowRight, CheckCircle2, Sparkles, Database, Layout, Search, Zap } from "lucide-react"
 import { motion } from "framer-motion"
+import { cn } from "@/lib/utils"
 
 export default function OnboardingPage() {
     const router = useRouter()
     const { setLLMConfig, completeOnboarding } = useAppConfig()
     const [step, setStep] = useState(1)
+    
+    // Step 1: LLM Config
     const [provider, setProvider] = useState<'openai' | 'anthropic' | 'local' | 'mock'>('mock')
     const [apiKey, setApiKey] = useState("")
     const [customEndpoint, setCustomEndpoint] = useState("")
-
+    
     // Step 2 & 3 state
-    const [dataSource, setDataSource] = useState('postgres')
+    const [dataSource, setDataSource] = useState('snowflake')
     const [businessType, setBusinessType] = useState('')
     const [businessContext, setBusinessContext] = useState('')
 
@@ -30,7 +33,7 @@ export default function OnboardingPage() {
             apiKey: apiKey || undefined,
             customEndpoint: customEndpoint || undefined
         })
-        localStorage.setItem('marly_business_context', JSON.stringify({ businessType, businessContext }))
+        
         completeOnboarding()
         router.push("/dashboard/data-mapping")
     }
@@ -50,44 +53,46 @@ export default function OnboardingPage() {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.5 }}
                     >
-                        <Card>
+                        <Card className="border-border/50 shadow-xl bg-card/50 backdrop-blur-sm">
                             <CardHeader className="text-center">
-                                <div className="mx-auto mb-4 w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
+                                <div className="mx-auto mb-4 w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20">
                                     <Sparkles className="h-8 w-8 text-primary" />
                                 </div>
-                                <CardTitle className="text-3xl">Configure AI Provider</CardTitle>
-                                <CardDescription className="text-base">
-                                    Select the LLM that will power MARLY's intelligence
+                                <CardTitle className="text-3xl font-bold tracking-tight">Welcome to MARLY</CardTitle>
+                                <CardDescription className="text-base mt-2">
+                                    Configure your AI brain to start generating insights.
                                 </CardDescription>
                             </CardHeader>
-                            <CardContent className="space-y-4">
-                                <div className="space-y-2">
-                                    <Label>Choose Provider</Label>
-                                    <Select value={provider} onValueChange={(value: any) => setProvider(value)}>
-                                        <SelectTrigger>
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="openai">OpenAI (GPT-4)</SelectItem>
-                                            <SelectItem value="anthropic">Anthropic (Claude)</SelectItem>
-                                            <SelectItem value="local">Custom / Local LLM</SelectItem>
-                                            <SelectItem value="mock">Mock (Testing Only)</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-
-                                {provider !== 'mock' && (
+                            <CardContent className="space-y-6">
+                                <div className="grid gap-4 md:grid-cols-2">
                                     <div className="space-y-2">
-                                        <Label>API Key</Label>
-                                        <Input
-                                            type="password"
-                                            value={apiKey}
-                                            onChange={(e) => setApiKey(e.target.value)}
-                                            placeholder="sk-..."
-                                            className="font-mono"
-                                        />
+                                        <Label>AI Provider</Label>
+                                        <Select value={provider} onValueChange={(value: any) => setProvider(value)}>
+                                            <SelectTrigger className="bg-secondary/50 border-border">
+                                                <SelectValue />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="openai">OpenAI (GPT-4)</SelectItem>
+                                                <SelectItem value="anthropic">Anthropic (Claude 3.5)</SelectItem>
+                                                <SelectItem value="local">Custom / Local LLM</SelectItem>
+                                                <SelectItem value="mock">Demo Mode (Mock)</SelectItem>
+                                            </SelectContent>
+                                        </Select>
                                     </div>
-                                )}
+
+                                    {provider !== 'mock' && (
+                                        <div className="space-y-2">
+                                            <Label>API Key</Label>
+                                            <Input
+                                                type="password"
+                                                value={apiKey}
+                                                onChange={(e) => setApiKey(e.target.value)}
+                                                placeholder="sk-..."
+                                                className="bg-secondary/50 border-border font-mono"
+                                            />
+                                        </div>
+                                    )}
+                                </div>
 
                                 {provider === 'local' && (
                                     <div className="space-y-2">
@@ -96,14 +101,18 @@ export default function OnboardingPage() {
                                             value={customEndpoint}
                                             onChange={(e) => setCustomEndpoint(e.target.value)}
                                             placeholder="http://localhost:1234/v1"
+                                            className="bg-secondary/50 border-border"
                                         />
                                     </div>
                                 )}
 
-                                <div className="pt-4">
-                                    <Button onClick={() => setStep(2)} className="w-full" size="lg">
+                                <div className="pt-4 space-y-4">
+                                    <Button onClick={() => setStep(2)} className="w-full h-12 text-base font-semibold" size="lg">
                                         Continue to Data Connection
                                         <ArrowRight className="ml-2 h-4 w-4" />
+                                    </Button>
+                                    <Button variant="ghost" onClick={handleSkip} className="w-full text-muted-foreground hover:text-foreground">
+                                        Skip for now (uses Demo Mode)
                                     </Button>
                                 </div>
                             </CardContent>
@@ -117,36 +126,68 @@ export default function OnboardingPage() {
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ duration: 0.3 }}
                     >
-                        <Card>
+                        <Card className="border-border/50 shadow-xl bg-card/50 backdrop-blur-sm">
                             <CardHeader>
-                                <CardTitle>Connect Data Sources</CardTitle>
+                                <div className="flex items-center gap-3 mb-2 text-primary">
+                                    <Database className="h-5 w-5" />
+                                    <span className="text-xs font-bold uppercase tracking-wider">Step 2</span>
+                                </div>
+                                <CardTitle className="text-2xl font-bold">Connect Data Sources</CardTitle>
                                 <CardDescription>
-                                    MARLY supports connecting multiple databases and file exports simultaneously
+                                    Select your primary data warehouse. You can add more sources later.
                                 </CardDescription>
                             </CardHeader>
-                            <CardContent className="space-y-4">
-                                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                                    {['Snowflake', 'Salesforce', 'BigQuery', 'PostgreSQL', 'Braze Export'].map((ds) => (
-                                        <div
-                                            key={ds}
-                                            onClick={() => setDataSource(ds.toLowerCase())}
-                                            className={`p-4 border rounded-md cursor-pointer transition-colors ${
-                                                dataSource === ds.toLowerCase() ? 'border-primary bg-primary/10' : 'hover:border-primary/50'
-                                            }`}
+                            <CardContent className="space-y-6">
+                                <div className="grid grid-cols-2 gap-3">
+                                    {[
+                                        { id: 'snowflake', name: 'Snowflake', icon: '❄️' },
+                                        { id: 'postgresql', name: 'PostgreSQL', icon: '🐘' },
+                                        { id: 'bigquery', name: 'BigQuery', icon: '☁️' },
+                                        { id: 'salesforce', name: 'Salesforce', icon: '☁️' },
+                                        { id: 'braze', name: 'Braze Export', icon: '🔥' },
+                                        { id: 'custom', name: 'Connect New...', icon: '➕' }
+                                    ].map((ds) => (
+                                        <button
+                                            key={ds.id}
+                                            onClick={() => setDataSource(ds.id)}
+                                            className={cn(
+                                                "relative flex items-center gap-3 p-4 rounded-xl border transition-all text-left group",
+                                                dataSource === ds.id 
+                                                    ? "bg-primary/10 border-primary shadow-[0_0_15px_rgba(var(--primary),0.1)]" 
+                                                    : "bg-secondary/30 border-border hover:border-primary/50 hover:bg-secondary/50"
+                                            )}
                                         >
-                                            <p className="font-medium text-center text-sm">{ds}</p>
-                                        </div>
+                                            <span className="text-2xl">{ds.icon}</span>
+                                            <span className={cn(
+                                                "font-medium text-sm transition-colors",
+                                                dataSource === ds.id ? "text-primary" : "text-foreground/70"
+                                            )}>{ds.name}</span>
+                                            {dataSource === ds.id && (
+                                                <div className="absolute top-2 right-2">
+                                                    <CheckCircle2 className="h-4 w-4 text-primary" />
+                                                </div>
+                                            )}
+                                        </button>
                                     ))}
                                 </div>
-                                <div className="p-4 bg-muted rounded-md text-sm text-center">
-                                    You can configure exact connection details and select multiple sources in the Dashboard later.
+                                
+                                <div className="p-4 bg-primary/5 border border-primary/10 rounded-xl flex items-start gap-3">
+                                    <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                                        <Zap className="h-4 w-4 text-primary" />
+                                    </div>
+                                    <p className="text-xs text-muted-foreground leading-relaxed">
+                                        MARLY will analyze your schema and prepare a semantic mapping for precise querying. 
+                                        Connection details are handled in the next stage.
+                                    </p>
                                 </div>
-                                <div className="flex gap-2 pt-4">
-                                    <Button variant="outline" onClick={() => setStep(1)}>
+
+                                <div className="flex gap-3 pt-4">
+                                    <Button variant="outline" onClick={() => setStep(1)} className="h-12 border-border font-medium">
                                         Back
                                     </Button>
-                                    <Button onClick={() => setStep(3)} className="flex-1">
-                                        Continue
+                                    <Button onClick={() => setStep(3)} className="flex-1 h-12 text-base font-semibold">
+                                        Next: Business Context
+                                        <ArrowRight className="ml-2 h-4 w-4" />
                                     </Button>
                                 </div>
                             </CardContent>
@@ -160,46 +201,51 @@ export default function OnboardingPage() {
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ duration: 0.3 }}
                     >
-                        <Card>
+                        <Card className="border-border/50 shadow-xl bg-card/50 backdrop-blur-sm">
                             <CardHeader>
-                                <CardTitle>Context Questionnaire</CardTitle>
+                                <div className="flex items-center gap-3 mb-2 text-primary">
+                                    <Layout className="h-5 w-5" />
+                                    <span className="text-xs font-bold uppercase tracking-wider">Step 3</span>
+                                </div>
+                                <CardTitle className="text-2xl font-bold">Context Questionnaire</CardTitle>
                                 <CardDescription>
-                                    Help MARLY build accurate semantic understanding of your data
+                                    Tell us about your organization to improve LLM accuracy.
                                 </CardDescription>
                             </CardHeader>
-                            <CardContent className="space-y-4">
+                            <CardContent className="space-y-6">
                                 <div className="space-y-2">
                                     <Label>Primary Business Type</Label>
                                     <Select value={businessType} onValueChange={setBusinessType}>
-                                        <SelectTrigger>
+                                        <SelectTrigger className="bg-secondary/50 border-border">
                                             <SelectValue placeholder="Select business type..." />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="ecommerce">E-commerce</SelectItem>
-                                            <SelectItem value="saas">SaaS / Software</SelectItem>
-                                            <SelectItem value="retail">Retail Store</SelectItem>
-                                            <SelectItem value="healthcare">Healthcare</SelectItem>
+                                            <SelectItem value="ecommerce">E-commerce / D2C</SelectItem>
+                                            <SelectItem value="saas">SaaS / Enterprise Software</SelectItem>
+                                            <SelectItem value="retail">Omnichannel Retail</SelectItem>
+                                            <SelectItem value="healthcare">Healthcare & Life Sciences</SelectItem>
                                             <SelectItem value="finance">Financial Services</SelectItem>
-                                            <SelectItem value="other">Other</SelectItem>
+                                            <SelectItem value="other">Other / Custom Architecture</SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
-                                <div className="space-y-2 pt-2">
-                                    <Label>Describe your core objectives & datasets</Label>
+                                <div className="space-y-2">
+                                    <Label>Core Objectives & Datasets</Label>
                                     <textarea
                                         value={businessContext}
                                         onChange={(e) => setBusinessContext(e.target.value)}
-                                        className="flex min-h-[100px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                                        placeholder="E.g., We track customer lifetime value, daily product sales, and ad campaign performance..."
+                                        className="flex min-h-[120px] w-full rounded-xl border border-border bg-secondary/50 px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all placeholder:text-muted-foreground"
+                                        placeholder="E.g., We track customer LTV, daily revenue, and ad campaign performance in Snowflake..."
                                     />
                                 </div>
 
-                                <div className="flex gap-2 pt-4">
-                                    <Button variant="outline" onClick={() => setStep(2)}>
+                                <div className="flex gap-3 pt-4">
+                                    <Button variant="outline" onClick={() => setStep(2)} className="h-12 border-border font-medium">
                                         Back
                                     </Button>
-                                    <Button onClick={handleComplete} className="flex-1">
+                                    <Button onClick={handleComplete} className="flex-1 h-12 text-base font-semibold shadow-lg shadow-primary/20">
                                         Finish & Map Data
+                                        <ArrowRight className="ml-2 h-4 w-4" />
                                     </Button>
                                 </div>
                             </CardContent>
@@ -207,19 +253,18 @@ export default function OnboardingPage() {
                     </motion.div>
                 )}
 
-                <div className="mt-4 text-center">
+                <div className="mt-8">
                     <div className="flex justify-center gap-2">
                         {[1, 2, 3].map((i) => (
                             <div
                                 key={i}
-                                className={`h-2 w-2 rounded-full ${i === step ? "bg-primary" : "bg-muted"
-                                    }`}
+                                className={cn(
+                                    "h-1.5 rounded-full transition-all duration-300",
+                                    i === step ? "w-8 bg-primary" : "w-1.5 bg-muted"
+                                )}
                             />
                         ))}
                     </div>
-                    <p className="text-sm text-muted-foreground mt-2">
-                        Step {step} of 3
-                    </p>
                 </div>
             </div>
         </div>
