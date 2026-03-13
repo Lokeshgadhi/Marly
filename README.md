@@ -303,3 +303,5 @@ MARLY is developed in the AI labs of **Customerik Team Dubai**.
 **Developed with love by ApacheTurtle**
 
 [Website](https://marly.ai) · [Documentation](docs/) · [GitHub](https://github.com/apacheturtle/Marly)
+#   M a r l y  
+ 
