@@ -47,6 +47,38 @@ export function AuthForm({ sourceId, config, onChange }: AuthFormProps) {
         )
     }
 
+    if (sourceId === "snowflake") {
+        return (
+            <div className="space-y-4">
+                <h3 className="text-xl font-semibold">Snowflake Credentials</h3>
+                <div className="space-y-2">
+                    <Label>Account Identifier</Label>
+                    <Input placeholder="xy12345.us-east-1" value={config.account} onChange={(e) => onChange("account", e.target.value)} />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                        <Label>Username</Label>
+                        <Input placeholder="admin" value={config.user} onChange={(e) => onChange("user", e.target.value)} />
+                    </div>
+                    <div className="space-y-2">
+                        <Label>Password</Label>
+                        <Input type="password" placeholder="••••••••" value={config.password} onChange={(e) => onChange("password", e.target.value)} />
+                    </div>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                        <Label>Warehouse</Label>
+                        <Input placeholder="COMPUTE_WH" value={config.warehouse} onChange={(e) => onChange("warehouse", e.target.value)} />
+                    </div>
+                    <div className="space-y-2">
+                        <Label>Role (Optional)</Label>
+                        <Input placeholder="ACCOUNTADMIN" value={config.role} onChange={(e) => onChange("role", e.target.value)} />
+                    </div>
+                </div>
+            </div>
+        )
+    }
+
     if (sourceId === "bigquery") {
         return (
             <div className="space-y-6">

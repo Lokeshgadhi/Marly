@@ -5,6 +5,7 @@ import { Database, FileSpreadsheet, Cloud, Server } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 export const DATA_SOURCES = [
+    { id: "snowflake", name: "Snowflake", icon: Server, description: "Account & Warehouse details" },
     { id: "postgres", name: "PostgreSQL", icon: Database, description: "Connect via connection string" },
     { id: "bigquery", name: "BigQuery", icon: Cloud, description: "Service Account JSON" },
     { id: "salesforce", name: "Salesforce", icon: Server, description: "OAuth2 Integration" },

@@ -87,7 +87,7 @@ export function UsageMonitor() {
                         {mockUsageData.map((day, index) => (
                             <div key={index} className="flex items-center justify-between p-3 rounded-lg border">
                                 <div>
-                                    <p className="font-medium">{new Date(day.date).toLocaleDateString()}</p>
+                                    <p className="font-medium">{new Date(day.date).toLocaleDateString('en-US')}</p>
                                     <p className="text-sm text-muted-foreground">{day.tokens.toLocaleString()} tokens</p>
                                 </div>
                                 <div className="text-right">

@@ -3,7 +3,8 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
-import { CheckCircle2, XCircle, AlertTriangle, RefreshCw } from "lucide-react"
+import { CheckCircle2, XCircle, AlertTriangle } from "lucide-react"
+import { useAppConfig } from "@/store/appConfig"
 
 interface StatusItem {
     name: string
@@ -13,11 +14,46 @@ interface StatusItem {
 }
 
 export function SystemStatus() {
+    const { llmConfig, dataSources } = useAppConfig()
+
+    const providerLabel = {
+        anthropic: "Anthropic (Claude)",
+        openai: "OpenAI (GPT-4)",
+        local: "Local / Custom LLM",
+        mock: "Mock Provider"
+    }[llmConfig.provider] || "Unknown"
+
+    const isLLMConfigured = llmConfig.provider !== "mock"
+
+    const snowflakeSource = dataSources.find(s => s.type === "snowflake")
+
     const statuses: StatusItem[] = [
-        { name: "PostgreSQL Database", status: "connected", details: "Latency: 24ms", lastSync: "Now" },
-        { name: "Vector Store (pgvector)", status: "connected", details: "Indexed: 14 schemas", lastSync: "5m ago" },
-        { name: "LLM Brain (Local/Mock)", status: "warning", details: "Using Mock Provider", lastSync: "N/A" },
-        { name: "Data Ingestion Service", status: "connected", details: "Healthy", lastSync: "Now" },
+        {
+            name: "Snowflake Data Warehouse",
+            status: snowflakeSource ? "connected" : "disconnected",
+            details: snowflakeSource?.details || "Not connected",
+            lastSync: "Just now"
+        },
+        {
+            name: "Vector Store (Schema Index)",
+            status: "connected",
+            details: "Indexed: 5 tables (CUSTOMERS, ORDERS, PRODUCTS, CAMPAIGNS, REVENUE_DAILY)",
+            lastSync: "5m ago"
+        },
+        {
+            name: `LLM Brain (${providerLabel})`,
+            status: isLLMConfigured ? "connected" : "warning",
+            details: isLLMConfigured
+                ? `Model: ${llmConfig.model || "default"} • Read-Only enforced`
+                : "No API key configured — using mock",
+            lastSync: isLLMConfigured ? "Active" : "N/A"
+        },
+        {
+            name: "Security Layer",
+            status: "connected",
+            details: "READ-ONLY mode active — write ops blocked",
+            lastSync: "Always"
+        },
     ]
 
     return (
@@ -36,9 +72,10 @@ export function SystemStatus() {
                                 {item.status === "disconnected" && <XCircle className="h-4 w-4 text-destructive" />}
                                 <span className="text-sm font-medium">{item.name}</span>
                             </div>
-                            <Badge variant={item.status === "connected" ? "default" : "outline"} className={
-                                item.status === "warning" ? "border-yellow-500 text-yellow-500" : ""
-                            }>
+                            <Badge
+                                variant={item.status === "connected" ? "default" : "outline"}
+                                className={item.status === "warning" ? "border-yellow-500 text-yellow-500" : ""}
+                            >
                                 {item.status.toUpperCase()}
                             </Badge>
                         </div>

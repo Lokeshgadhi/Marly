@@ -6,6 +6,7 @@ export interface LLMMessage {
 export interface LLMResponse {
     content: string;
     visual?: any;
+    query?: string;
     usage?: {
         input_tokens: number;
         output_tokens: number;

@@ -1,21 +1,23 @@
 import { LLMProvider } from "./types"
 import { LocalLLMProvider } from "./providers/local"
 import { MockLLMProvider } from "./providers/mock"
-// import { AnthropicProvider } from "./providers/anthropic"
+import { AnthropicProvider } from "./providers/anthropic"
 
 export class LLMFactory {
-    static getProvider(): LLMProvider {
-        const providerType = process.env.LLM_PROVIDER || "mock"
+    static getProvider(config?: any): LLMProvider {
+        // Priority: runtime config -> env var -> anthropic
+        const providerType = config?.provider || process.env.LLM_PROVIDER || "anthropic"
 
         switch (providerType) {
+            case "anthropic":
+                return new AnthropicProvider(
+                    config?.apiKey || process.env.ANTHROPIC_API_KEY
+                )
             case "local":
                 return new LocalLLMProvider(
-                    process.env.LOCAL_LLM_URL,
+                    config?.customEndpoint || process.env.LOCAL_LLM_URL,
                     process.env.LOCAL_LLM_MODEL
                 )
-            case "anthropic":
-                // return new AnthropicProvider(process.env.ANTHROPIC_API_KEY)
-                throw new Error("Anthropic not implemented yet")
             case "mock":
             default:
                 console.warn("Using MOCK LLM Provider")
